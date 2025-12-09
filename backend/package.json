@@ -1,0 +1,35 @@
+{
+  "name": "backend-monorepo",
+  "version": "1.0.0",
+  "description": "Monorepo for Retail Media Creative Tool Microservices",
+  "main": "index.js",
+  "scripts": {
+    "start:all": "concurrently \"npm run dev -w project-api\" \"npm run dev -w asset-api\" \"npm run dev -w validation-api\" \"npm run dev -w ai-core\" \"npm run dev -w rendering-api\" \"npm run dev -w publishing-api\"",
+    "dev:proj": "npm run dev -w project-api",
+    "dev:asset": "npm run dev -w asset-api",
+    "dev:valid": "npm run dev -w validation-api",
+    "install:all": "npm install && npm install --workspace project-api && npm install --workspace asset-api && npm install --workspace validation-api",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "microservices",
+    "node",
+    "express",
+    "monorepo"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "concurrently": "^8.2.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1"
+  },
+  "workspaces": [
+    "services/*"
+  ],
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
