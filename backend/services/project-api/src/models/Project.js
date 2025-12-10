@@ -39,7 +39,11 @@ const ProjectSchema = new mongoose.Schema({
         trim: true, 
         default: 'Untitled Ad Creative' 
     },
-    
+    publishedDetails: { // <--- NEW FIELD
+        platform: { type: String, enum: ['Meta', 'TikTok', 'LinkedIn', null], default: null },
+        platformPostId: { type: String }, // The ID returned by Meta/TikTok API after publishing
+        publishedAt: { type: Date }
+    },
     // --- Creative State (The core data from Konva.js/Fabric.js) ---
     // Using Mixed allows Mongoose to store the complex, nested JSON structure.
     canvasState: { 

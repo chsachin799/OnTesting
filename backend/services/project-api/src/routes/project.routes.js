@@ -9,7 +9,8 @@ const {
     updateProject, 
     getTemplates,
     triggerRendering,
-    triggerPublishing // <--- CRITICAL FIX: Add the rendering function here
+    triggerPublishing,
+    getPostAnalytics // <--- CRITICAL FIX: Add the rendering function here
 } = require('../controllers/project.controller');
 
 // --- Template Routes (Step 3: Browse trending templates) ---
@@ -24,4 +25,5 @@ router.put('/:id', updateProject);
 // Triggers the external Rendering API (Port 3004) to generate optimized files
 router.post('/render/:projectId', triggerRendering);
 router.post('/publish', triggerPublishing);
+router.get('/:projectId/analytics', getPostAnalytics);
 module.exports = router;

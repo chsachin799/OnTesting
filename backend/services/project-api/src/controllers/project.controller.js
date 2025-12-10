@@ -7,6 +7,11 @@ const mongoose = require('mongoose');
 // Define URLs for external microservices (Loaded from .env)
 const VALIDATION_API_URL = process.env.VALIDATION_API_URL || 'http://localhost:3002/api/v1/validate/creative';
 const AI_CORE_URL = process.env.AI_CORE_URL; 
+const AI_VARIATION_URL = process.env.AI_VARIATION_URL;
+const RENDERING_API_URL = process.env.RENDERING_API_URL; 
+const PUBLISHING_API_URL = process.env.PUBLISHING_API_URL;
+const AI_CAPTION_URL = process.env.AI_CAPTION_URL;
+const ANALYTICS_API_URL = process.env.ANALYTICS_API_URL; // NEW ANALYTICS URL
 
 
 // --- Function to CREATE a new project (Step 1 start) ---
@@ -30,7 +35,6 @@ const createProject = async (req, res) => {
 const getProject = async (req, res) => {
     try {
         const projectId = req.params.id;
-        
         const project = await Project.findById(projectId);
 
         if (!project) {
@@ -63,9 +67,7 @@ const updateProject = async (req, res) => {
             console.log(`[PROJECT] Triggering validation for Project ID: ${projectId}`);
             
             const validationResponse = await axios.post(VALIDATION_API_URL, {
-                canvasState,
-                targetPlatform,
-                assets 
+                canvasState, targetPlatform, assets 
             });
             
             validationResult = validationResponse.data.result;
@@ -85,10 +87,8 @@ const updateProject = async (req, res) => {
         
         // 3. Return the saved project and the validation report
         res.status(200).json({ 
-            success: true, 
-            message: 'Project saved and validation complete.',
-            project: updatedProject,
-            validation: validationResult
+            success: true, message: 'Project saved and validation complete.',
+            project: updatedProject, validation: validationResult
         });
     } catch (error) {
         console.error('Error during project update or validation call:', error.message);
@@ -106,9 +106,7 @@ const getTemplates = async (req, res) => {
             .sort({ updatedAt: -1 });
 
         res.status(200).json({ 
-            success: true, 
-            templates: templates,
-            count: templates.length
+            success: true, templates: templates, count: templates.length
         });
     } catch (error) {
         console.error('Error fetching templates:', error.message);
@@ -121,23 +119,16 @@ const getTemplates = async (req, res) => {
 const triggerAISuggestions = async (req, res) => {
     try {
         const { productCategory, brandTone, existingColors } = req.body;
-
         if (!productCategory) {
             return res.status(400).json({ success: false, message: 'Product category is required for AI suggestions.' });
         }
         
         console.log(`[PROJECT] Proxying request to AI Core: ${AI_CORE_URL}`);
-
-        // Call the external AI Core Microservice (Port 3003)
         const aiResponse = await axios.post(AI_CORE_URL, {
-            productCategory,
-            brandTone,
-            existingColors
+            productCategory, brandTone, existingColors
         });
 
-        // Forward the response (suggestions) back to the client
         res.status(aiResponse.status).json(aiResponse.data);
-
     } catch (error) {
         console.error('Error triggering AI suggestions:', error.message);
         const status = error.response ? error.response.status : 500;
@@ -145,28 +136,21 @@ const triggerAISuggestions = async (req, res) => {
     }
 };
 
-const AI_VARIATION_URL = process.env.AI_VARIATION_URL; // Loaded from .env
 
 // --- Function to Trigger AI Variation Generation (Step 4) ---
 const triggerAIVariations = async (req, res) => {
     try {
         const { canvasState, targetPlatform } = req.body;
-
         if (!canvasState || !targetPlatform) {
             return res.status(400).json({ success: false, message: 'Current state and platform are required for variation generation.' });
         }
         
         console.log(`[PROJECT] Proxying variation request to AI Core: ${AI_VARIATION_URL}`);
-
-        // Call the external AI Core Microservice (Port 3003)
         const aiResponse = await axios.post(AI_VARIATION_URL, {
-            canvasState,
-            targetPlatform
+            canvasState, targetPlatform
         });
 
-        // Forward the array of 10 variations back to the client
         res.status(aiResponse.status).json(aiResponse.data);
-
     } catch (error) {
         console.error('Error triggering AI variations:', error.message);
         const status = error.response ? error.response.status : 500;
@@ -174,29 +158,21 @@ const triggerAIVariations = async (req, res) => {
     }
 };
 
-const RENDERING_API_URL = process.env.RENDERING_API_URL; // Loaded from .env
 
 // --- Function to Trigger Multi-Format Rendering (Step 5) ---
 const triggerRendering = async (req, res) => {
     try {
         const { projectId, targetPlatform, canvasState, outputFormats } = req.body;
-
         if (!canvasState || !targetPlatform) {
             return res.status(400).json({ success: false, message: 'Canvas state and platform are required for rendering.' });
         }
         
         console.log(`[PROJECT] Proxying render request to Rendering Core: ${RENDERING_API_URL}`);
-
-        // Call the external Rendering Microservice (Port 3004)
         const renderResponse = await axios.post(RENDERING_API_URL, {
-            canvasState,
-            targetPlatform,
-            outputFormats // Pass desired formats if custom
+            canvasState, targetPlatform, outputFormats 
         });
 
-        // The response contains the list of final URLs and file sizes
         res.status(renderResponse.status).json(renderResponse.data);
-
     } catch (error) {
         console.error('Error triggering rendering:', error.message);
         const status = error.response ? error.response.status : 500;
@@ -204,28 +180,38 @@ const triggerRendering = async (req, res) => {
     }
 };
 
-const PUBLISHING_API_URL = process.env.PUBLISHING_API_URL;
 
 // --- Function to Trigger Publishing (Final Step 10) ---
 const triggerPublishing = async (req, res) => {
-    try {
-        // We pass the final image URL and the caption from the frontend/project state
-        const { platform, imageUrl, caption, accessToken } = req.body; 
+    // 💡 NOTE: Frontend MUST pass projectId here for persistence
+    const { projectId, platform, imageUrl, caption, accessToken } = req.body; 
 
-        if (!imageUrl || !accessToken) {
-            return res.status(400).json({ success: false, message: 'Image URL and Access Token are required for publishing.' });
+    try {
+        if (!imageUrl || !accessToken || !projectId) {
+            return res.status(400).json({ success: false, message: 'Image URL, Access Token, and Project ID are required for publishing.' });
         }
         
         console.log(`[PROJECT] Proxying publishing request to Publishing Core for ${platform}`);
 
         // Call the external Publishing Microservice (Port 3005)
-        // NOTE: We hardcode to the Meta URL for simplicity here, but a real app would route dynamically
         const publishResponse = await axios.post(PUBLISHING_API_URL, {
-            imageUrl: imageUrl,
-            caption: caption,
-            pageAccessToken: accessToken // Securely passes the necessary token
+            imageUrl: imageUrl, caption: caption, pageAccessToken: accessToken
         });
 
+        const { postId, platform: publishedPlatform } = publishResponse.data; // Capture the post ID from the response
+
+        // 1. Update the Project model with the successful publish details (NEW LOGIC FOR STEP 11)
+        if (postId) {
+            await Project.findByIdAndUpdate(projectId, {
+                $set: {
+                    'publishedDetails.platform': publishedPlatform,
+                    'publishedDetails.platformPostId': postId,
+                    'publishedDetails.publishedAt': Date.now(),
+                }
+            });
+        }
+        
+        // 2. Return the success message to the frontend
         res.status(publishResponse.status).json(publishResponse.data);
 
     } catch (error) {
@@ -235,35 +221,57 @@ const triggerPublishing = async (req, res) => {
     }
 };
 
-const AI_CAPTION_URL = process.env.AI_CAPTION_URL;
 
 // --- Function to Trigger Caption Generation (Step 9) ---
 const generateCaptions = async (req, res) => {
     try {
         const { productSKU, brandTone, targetPlatform } = req.body;
-
         if (!productSKU || !targetPlatform) {
             return res.status(400).json({ success: false, message: 'Product details are required for caption generation.' });
         }
         
         console.log(`[PROJECT] Proxying caption request to AI Core: ${AI_CAPTION_URL}`);
-
-        // Call the external AI Core Microservice (Port 3003)
         const aiResponse = await axios.post(AI_CAPTION_URL, {
-            productSKU,
-            brandTone,
-            targetPlatform
+            productSKU, brandTone, targetPlatform
         });
 
-        // Forward the generated captions back to the client
         res.status(aiResponse.status).json(aiResponse.data);
-
     } catch (error) {
         console.error('Error triggering caption generation:', error.message);
         const status = error.response ? error.response.status : 500;
         res.status(status).json({ success: false, message: 'Failed to connect to AI caption service.', error: error.message });
     }
 };
+
+
+// --- Function to Fetch Post-Deployment Analytics (Step 11) ---
+const getPostAnalytics = async (req, res) => {
+    const { projectId } = req.params;
+
+    try {
+        const project = await Project.findById(projectId).select('publishedDetails');
+
+        if (!project || !project.publishedDetails || !project.publishedDetails.platformPostId) {
+            return res.status(404).json({ success: false, message: 'Project not found or not yet published.' });
+        }
+
+        const platformPostId = project.publishedDetails.platformPostId;
+        const analyticsUrl = `${ANALYTICS_API_URL}/${platformPostId}`; // Append Post ID to URL
+
+        console.log(`[PROJECT] Fetching analytics for Post ID ${platformPostId} from: ${analyticsUrl}`);
+
+        // Call the external Analytics Microservice (Port 3006)
+        const analyticsResponse = await axios.get(analyticsUrl);
+
+        res.status(analyticsResponse.status).json(analyticsResponse.data);
+
+    } catch (error) {
+        console.error('Error fetching analytics:', error.message);
+        const status = error.response ? error.response.status : 500;
+        res.status(status).json({ success: false, message: 'Failed to connect to analytics service.', error: error.message });
+    }
+};
+
 
 // --- Exports ---
 module.exports = {
@@ -276,5 +284,6 @@ module.exports = {
     triggerAIVariations,
     triggerRendering,
     triggerPublishing,
-    generateCaptions
+    generateCaptions,
+    getPostAnalytics // <--- NEW ANALYTICS EXPORT
 };

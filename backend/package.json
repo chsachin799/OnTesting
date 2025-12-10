@@ -4,7 +4,7 @@
   "description": "Monorepo for Retail Media Creative Tool Microservices",
   "main": "index.js",
   "scripts": {
-    "start:all": "concurrently \"npm run dev -w project-api\" \"npm run dev -w asset-api\" \"npm run dev -w validation-api\" \"npm run dev -w ai-core\" \"npm run dev -w rendering-api\" \"npm run dev -w publishing-api\"",
+    "start:all": "concurrently \"npm run dev -w project-api\" \"npm run dev -w asset-api\" \"npm run dev -w validation-api\" \"npm run dev -w ai-core\" \"npm run dev -w rendering-api\" \"npm run dev -w publishing-api\" \"npm run dev -w analytics-api\"",
     "dev:proj": "npm run dev -w project-api",
     "dev:asset": "npm run dev -w asset-api",
     "dev:valid": "npm run dev -w validation-api",
