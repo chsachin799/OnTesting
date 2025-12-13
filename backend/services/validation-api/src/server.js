@@ -20,7 +20,7 @@ app.get('/', (req, res) => {
 });
 
 // Main API Routes
-app.use('/api/v1/validate', validationRoutes);
+app.use('/api/v1/validation/compliance', validationRoutes);
 
 // Start Server
 app.listen(PORT, () => {

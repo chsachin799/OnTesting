@@ -17,4 +17,6 @@ router.post('/suggest-layout', aiController.suggestLayout);
 router.post('/generate-variations', aiController.generateVariations);
 router.post('/generate-caption', aiController.generateCaption);
 
+router.post('/compliance/autofix', aiController.autofixCompliance);
+
 module.exports = router;

@@ -136,10 +136,40 @@ const generateCaption = async (req, res) => {
     }
 };
 
+const autofixCompliance = async (req, res) => {
+    const { text } = req.body;
+    
+    if (!text || text.length === 0) {
+        return res.status(400).json({ success: false, message: "Text is required for autofix." });
+    }
+
+    // Mock AI Remediation Logic:
+    // 1. Remove all CAPS (per the previous violation test)
+    // 2. Remove prohibited competitor names (e.g., 'Amazon')
+    
+    let fixedCaption = text.toLowerCase();
+    
+    // Simple mock fix for all caps and competitor names
+    fixedCaption = fixedCaption.replace(/amazon/g, 'our partners');
+    fixedCaption = fixedCaption.charAt(0).toUpperCase() + fixedCaption.slice(1);
+    
+    // Add a compliant sign-off
+    fixedCaption += ". Shop now!";
+
+    // If the original text was "BUY OUR AMAZING PRODUCTS NOW!"
+    // The fixed text will be "Buy our amazing products now. Shop now!"
+
+    return res.status(200).json({ 
+        success: true,
+        fixedCaption: fixedCaption, 
+        message: "AI Compliance Remediation successful."
+    });
+};
 
 // --- Exports ---
 module.exports = {
     suggestLayout,
     generateVariations,
-    generateCaption
+    generateCaption,
+    autofixCompliance,
 };

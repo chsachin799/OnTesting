@@ -2,6 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
+const projectController = require('../controllers/project.controller');
 // Import ALL necessary controller functions, including the new triggerRendering
 const { 
     createProject, 
@@ -26,4 +27,6 @@ router.put('/:id', updateProject);
 router.post('/render/:projectId', triggerRendering);
 router.post('/publish', triggerPublishing);
 router.get('/:projectId/analytics', getPostAnalytics);
+router.get('/assets/list', projectController.getRequiredAssets);
+router.post('/:projectId/guidelines/update', projectController.updateGuidelines);
 module.exports = router;

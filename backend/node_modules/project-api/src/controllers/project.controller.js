@@ -272,6 +272,34 @@ const getPostAnalytics = async (req, res) => {
     }
 };
 
+const getRequiredAssets = async (req, res) => {
+    // In a real app, this would query a dedicated Asset Requirements DB.
+    // For now, we return a mock list of required assets.
+    const requiredAssets = [
+        { id: 1, title: "Brand Logo (Required)", status: "uploaded", icon: "⭐" },
+        { id: 2, title: "High-Res Product Photo", status: "pending", icon: "💎" },
+        { id: 3, title: "Compliance Text File", status: "pending", icon: "📄" },
+    ];
+    
+    return res.status(200).json({ success: true, assets: requiredAssets });
+};
+
+const updateGuidelines = async (req, res) => {
+    const { projectId } = req.params;
+    const { ruleId, status } = req.body;
+
+    // 1. In a real app, you would use projectId to find the project in MongoDB.
+    // 2. You would then update the specific rule (ruleId) in the compliance array
+    //    with the new status provided by the user (e.g., 'Acknowledged').
+
+    console.log(`[PROJECT] Manually updating guideline for Project ID: ${projectId}. Rule ${ruleId} set to: ${status}`);
+
+    // Mock successful database update
+    return res.status(200).json({ 
+        success: true, 
+        message: `Guideline ${ruleId} updated to ${status} for project ${projectId}.` 
+    });
+};
 
 // --- Exports ---
 module.exports = {
@@ -285,5 +313,7 @@ module.exports = {
     triggerRendering,
     triggerPublishing,
     generateCaptions,
-    getPostAnalytics // <--- NEW ANALYTICS EXPORT
+    getPostAnalytics,
+    getRequiredAssets,
+    updateGuidelines // <--- NEW ANALYTICS EXPORT
 };

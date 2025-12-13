@@ -9,4 +9,12 @@ const renderController = require('../controllers/render.controller');
  */
 router.post('/process', renderController.renderAndOptimize);
 
+router.get('/download/:format', renderController.getDownloadLink);
+
+router.get('/download-url/:format', renderController.getDownloadLink); 
+
+// New Route for the actual download action
+// When the frontend hits this, it gets the file!
+
+
 module.exports = router;
